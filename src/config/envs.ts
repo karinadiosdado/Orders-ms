@@ -3,21 +3,14 @@ import joi from 'joi';
 
 interface EnvVars {
   PORT: number;
-  PRODUCTS_MICROSERVICE_HOST: string;
-  PRODUCTS_MICROSERVICE_PORT: number;
+  NATS_SERVERS: string;
 }
 
 //Validador de esquema
 const envsSchema = joi
   .object<EnvVars>({
     PORT: joi.number().integer().min(1).max(65535).required(),
-    PRODUCTS_MICROSERVICE_HOST: joi.string().required(),
-    PRODUCTS_MICROSERVICE_PORT: joi
-      .number()
-      .integer()
-      .min(1)
-      .max(65535)
-      .required(),
+    NATS_SERVERS: joi.string().required(),
   })
   .unknown(true);
 
@@ -30,6 +23,7 @@ const envVars = result.value;
 
 export const envs = {
   port: envVars.PORT,
-  productsMicroserviceHost: envVars.PRODUCTS_MICROSERVICE_HOST,
-  productsMicroservicePort: envVars.PRODUCTS_MICROSERVICE_PORT,
+  natsServers: envVars.NATS_SERVERS.split(',')
+    .map((server) => server.trim())
+    .filter((server) => server.length > 0),
 } as const;

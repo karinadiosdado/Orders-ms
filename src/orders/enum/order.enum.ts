@@ -5,4 +5,5 @@ export const OrderStatusList = [
   OrderStatus.PROCESSING,
   OrderStatus.DELIVERED,
   OrderStatus.CANCELLED,
+  OrderStatus.PAID,
 ];

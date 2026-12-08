@@ -18,6 +18,7 @@ enum OrderStatus {
   PROCESSING
   DELIVERED
   CANCELLED
+  PAID
 }
 
 model Order {
@@ -25,21 +26,46 @@ model Order {
   totalAmount Float
   totalItems  Int
 
-  status OrderStatus @default(PENDING)
-  paid   Boolean     @default(false)
-  paidAt DateTime?
+  userId     String?
+  userEmail  String?
+  userName   String?
+  movieId    String?
+  movieTitle String?
+  rentalDays Int       @default(1)
+  rentalDate DateTime  @default(now())
+  returnDate DateTime?
 
-  createdAt  DateTime    @default(now())
-  updatedAt  DateTime    @updatedAt
-  orderItems OrderItem[]
+  status          OrderStatus @default(PENDING)
+  paid            Boolean     @default(false)
+  paidAt          DateTime?
+  stripePaymentId String?
+
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  orderItems    OrderItem[]
+  orderReceipts OrderReceipt?
 }
 
 model OrderItem {
-  id        String @id @default(uuid())
-  productId Int
-  quantity  Int
-  price     Float
+  id         String    @id @default(uuid())
+  productId  Int
+  movieId    String?
+  movieTitle String?
+  rentalDays Int       @default(1)
+  rentalDate DateTime  @default(now())
+  returnDate DateTime?
+  quantity   Int
+  price      Float
 
   order   Order?  @relation(fields: [orderId], references: [id])
   orderId String?
+}
+
+model OrderReceipt {
+  id      String @default(uuid())
+  order   Order  @relation(fields: [orderId], references: [id])
+  orderId String @unique
+  receipUrl String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
 }
